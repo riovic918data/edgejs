@@ -41,7 +41,7 @@ const idxNum = __trv10.createRef(42);
 if (__trv10.ref(idxNum) !== 2) throw new Error('refNum');
 if (__trv10.unref(idxNum) !== 1) throw new Error('unrefNum1');
 if (__trv10.unref(idxNum) !== 0) throw new Error('unrefNum0');
-if (__trv10.getRefValue(idxNum) !== undefined) throw new Error('weakNumUndefined');
+if (__trv10.getRefValue(idxNum) !== 42) throw new Error('numValue');
 __trv10.deleteRef(idxNum);
 
 const idxObj = __trv10.createRef({ p: 1 });
