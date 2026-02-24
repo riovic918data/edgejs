@@ -1,5 +1,7 @@
 #include <string>
 
+#include <uv.h>
+
 #include "test_env.h"
 
 extern "C" napi_value napi_register_module_v1(napi_env env, napi_value exports);
@@ -37,11 +39,20 @@ TEST_F(Test28NodeInstanceData, PortedCoreFlow) {
   };
 
   ASSERT_TRUE(run_js(R"JS(
-let asyncCbCount = 0;
-let tsfnCbCount = 0;
-let tsfnFinalizeCount = 0;
-__tid.asyncWorkCallback(() => { asyncCbCount++; });
-__tid.testThreadsafeFunction(() => { tsfnCbCount++; }, () => { tsfnFinalizeCount++; });
-if (asyncCbCount !== 1) throw new Error('asyncWorkCallback');
+globalThis.__asyncCbCount = 0;
+globalThis.__tsfnCbCount = 0;
+globalThis.__tsfnFinalizeCount = 0;
+__tid.asyncWorkCallback(() => { globalThis.__asyncCbCount++; });
+)JS"));
+
+  uv_run(uv_default_loop(), UV_RUN_DEFAULT);
+  s.isolate->PerformMicrotaskCheckpoint();
+
+  ASSERT_TRUE(run_js(R"JS(
+if (globalThis.__asyncCbCount !== 1) throw new Error('asyncWorkCallback');
+__tid.testThreadsafeFunction(
+  () => { globalThis.__tsfnCbCount++; },
+  () => { globalThis.__tsfnFinalizeCount++; }
+);
 )JS"));
 }
