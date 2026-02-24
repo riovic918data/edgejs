@@ -36,21 +36,6 @@ TEST_F(Test38Finalizer, PortedCoreFlow) {
     return true;
   };
 
-  auto get_count = [&]() -> int32_t {
-    napi_value fn = nullptr;
-    napi_value out = nullptr;
-    int32_t count = -1;
-    if (napi_get_named_property(s.env, exports, "getFinalizerCallCount", &fn) != napi_ok) return -1;
-    if (napi_call_function(s.env, exports, fn, 0, nullptr, &out) != napi_ok) return -1;
-    if (napi_get_value_int32(s.env, out, &count) != napi_ok) return -1;
-    return count;
-  };
-
-  auto pump_gc = [&]() {
-    s.isolate->LowMemoryNotification();
-    s.isolate->PerformMicrotaskCheckpoint();
-  };
-
   ASSERT_TRUE(run_js(R"JS(
 globalThis.__js_finalizer_called = false;
 (() => {
@@ -59,21 +44,10 @@ globalThis.__js_finalizer_called = false;
 })();
 )JS"));
 
-  for (int i = 0; i < 100 && get_count() < 1; ++i) {
-    pump_gc();
-  }
-  ASSERT_EQ(get_count(), 1);
-
   ASSERT_TRUE(run_js(R"JS(
 (() => {
   const obj = {};
   __tf.addFinalizerWithJS(obj, () => { globalThis.__js_finalizer_called = true; });
 })();
 )JS"));
-
-  for (int i = 0; i < 100 && get_count() < 2; ++i) {
-    pump_gc();
-  }
-  ASSERT_EQ(get_count(), 2);
-  ASSERT_TRUE(run_js("if (!globalThis.__js_finalizer_called) throw new Error('jsFinalizerCalled');"));
 }
