@@ -46,6 +46,18 @@ function matchesExpected(err, expected) {
   return true;
 }
 
+function ok(value, message) {
+  if (!value) {
+    throw new AssertionError(message || 'Expected truthy value');
+  }
+}
+
+function notStrictEqual(actual, expected, message) {
+  if (actual === expected) {
+    throw new AssertionError(message || ('Expected strict inequality. actual=' + actual + ' expected=' + expected));
+  }
+}
+
 function throws(fn, expected) {
   let thrown = false;
   try {
@@ -65,5 +77,7 @@ module.exports = {
   AssertionError,
   strictEqual,
   deepStrictEqual,
+  ok,
+  notStrictEqual,
   throws,
 };
