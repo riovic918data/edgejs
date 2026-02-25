@@ -107,6 +107,25 @@ function internalBinding(name) {
       },
     };
   }
+  if (name === 'encoding_binding') {
+    return {
+      toASCII(input) {
+        const b = globalThis.__unode_url || {};
+        if (typeof b.domainToASCII === 'function') {
+          return b.domainToASCII(String(input));
+        }
+        return String(input || '').toLowerCase();
+      },
+    };
+  }
+  if (name === 'url') {
+    return globalThis.__unode_url || {};
+  }
+  if (name === 'url_pattern') {
+    return {
+      URLPattern: typeof globalThis.URLPattern === 'function' ? globalThis.URLPattern : undefined,
+    };
+  }
   return {};
 }
 
