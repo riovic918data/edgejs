@@ -15,6 +15,7 @@ The benchmark files are intentionally simple and focused. They are meant to be e
 ## Current workloads
 
 ### `empty-startup`
+
 Runs an empty script.
 
 What it isolates:
@@ -26,6 +27,7 @@ What it does not measure:
 - parsing or serialization cost
 
 ### `console-log`
+
 Prints a single line to stdout.
 
 What it isolates:
@@ -36,6 +38,7 @@ What it does not measure:
 - non-trivial compute or async runtime behavior
 
 ### `json-parse-stringify`
+
 Repeatedly parses and re-serializes the same JSON payload and prints a deterministic checksum.
 
 What it isolates:
@@ -47,6 +50,7 @@ What it does not measure:
 - large real-world document variability
 
 ### `promise-microtask-chain`
+
 Builds and awaits a deterministic promise chain, then prints a checksum.
 
 What it isolates:
@@ -58,6 +62,7 @@ What it does not measure:
 - framework-level reactivity behavior
 
 ### `zlib-gzip-gunzip-sync`
+
 Repeatedly compresses and decompresses the same in-memory payload with `node:zlib` and prints a deterministic checksum.
 
 What it isolates:
@@ -101,9 +106,38 @@ Install and verify the comparison runtimes you want to use:
 - locally built Edge.js
 - Node.js
 - Bun
+- Deno
 - `hyperfine`
+
+## Verify comparison runtimes
+
+```bash
+./build-edge/edge benchmarks/workloads/console-log.js
+node benchmarks/workloads/console-log.js
+bun benchmarks/workloads/console-log.js
+deno run benchmarks/workloads/console-log.js
+```
+
+## Deno comparator notes
+
+Deno is included as a comparator to broaden the cross-runtime matrix beyond Edge.js, Node.js, and Bun.
+
+The benchmark harness runs Deno workloads with:
+
+```bash
+deno run benchmarks/workloads/<workload>.js
+```
+
+These benchmark files are intentionally small and standalone so they can be compared across runtimes with minimal harness-specific behavior.
 
 ## Build Edge locally
 
 ```bash
 make build
+```
+
+## Example benchmark command
+
+```bash
+EDGE_BIN=./build-edge/edge NODE_BIN=node BUN_BIN=bun DENO_BIN=deno ./benchmarks/run.sh console-log
+```
